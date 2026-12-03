@@ -29,6 +29,6 @@ const renderWithUser = (user) => {
 describe("Header component", () => {
   it("renders portal title", () => {
     render(<Header />, { wrapper: ({ children }) => <BrowserRouter><AuthProvider>{children}</AuthProvider></BrowserRouter> });
-    expect(screen.getByText(/AMRITA PORTAL/i)).toBeInTheDocument();
+    expect(screen.getByText(/Campus Resource Manager/i)).toBeInTheDocument();
   });
 });

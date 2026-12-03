@@ -2,6 +2,7 @@ const Booking = require("../models/booking");
 const Room = require("../models/Room");
 const { createLog } = require("./auditLogController");
 const { parseBookingText } = require("../services/nlpBookingParser");
+const { buildCalendar } = require("../services/ics");
 
 // Escapes regex metacharacters so free-text search can't be used to build an
 // unbounded/catastrophic regex (ReDoS) or match unintended patterns.
@@ -203,6 +204,25 @@ const getMyBookings = async (req, res) => {
     return res.status(500).json({
       message: "Server error"
     });
+  }
+};
+
+// GET /api/bookings/my/calendar.ics
+// The coordinator's APPROVED bookings as a calendar file (subscribe or import in any calendar app).
+const getMyCalendar = async (req, res) => {
+  try {
+    const bookings = await Booking.find({
+      coordinator: req.session.user.userId,
+      status: "approved"
+    })
+      .sort({ startTime: 1 })
+      .lean();
+    res.set("Content-Type", "text/calendar; charset=utf-8");
+    res.set("Content-Disposition", 'attachment; filename="my-bookings.ics"');
+    return res.status(200).send(buildCalendar(bookings));
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -582,5 +602,6 @@ module.exports = {
   rejectBooking,
   recommendRooms,
   cancelBooking,
-  parseBooking
+  parseBooking,
+  getMyCalendar
 };

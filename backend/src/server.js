@@ -21,6 +21,9 @@ const authRoutes = require("./routes/auth.js");
 const bookingRoutes = require("./routes/booking.js");
 const auditLogRoutes = require("./routes/auditLog.js");
 
+const Booking = require("./models/booking");
+const { createObservability } = require("./observability");
+
 const app = express();
 const port = process.env.PORT || 8000;
 const isProd = process.env.NODE_ENV === "production";
@@ -47,20 +50,41 @@ app.use(express.json());
 // Structured, per-request logs (replaces the hand-rolled console.log apiMonitor).
 app.use(pinoHttp({ logger }));
 
+// Health check and Prometheus metrics (token-protected). Mounted before the rate limiter so
+// monitoring is never throttled.
+const observe = createObservability({
+  countBookings: async () => {
+    const rows = await Booking.aggregate([{ $group: { _id: "$status", n: { $sum: 1 } } }]);
+    return Object.fromEntries(rows.map((r) => [r._id, r.n]));
+  }
+});
+app.use(observe.measure);
+app.use("/api", observe.router);
+
 // Blanket rate limit for the whole API, plus a much tighter one on auth
 // endpoints below — login/admin-request had no throttling at all before.
 app.use(
   "/api",
   rateLimit({ windowMs: 15 * 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false })
 );
-const authLimiter = rateLimit({
+// Separate limits, so someone spamming access requests from a shared campus network
+// cannot also lock everyone on that network out of signing in.
+const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Too many attempts, please try again later." }
 });
-app.use(["/api/auth/login", "/api/auth/admin/request"], authLimiter);
+const adminRequestLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many access requests from this network. Try again in an hour." }
+});
+app.use("/api/auth/login", loginLimiter);
+app.use("/api/auth/admin/request", adminRequestLimiter);
 
 app.use(
   session({

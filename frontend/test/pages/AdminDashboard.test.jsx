@@ -106,3 +106,51 @@ describe('AdminDashboard', () => {
         expect(mockNavigate).toHaveBeenCalledWith('/admin/audit-logs');
     });
 });
+
+describe('AdminDashboard approvals', () => {
+    const booking = {
+        _id: 'b1', eventTitle: 'AI Workshop', hall: 'Seminar Hall 2', facultyName: 'Dr. Rao',
+        startTime: '2026-12-10T05:00:00.000Z', endTime: '2026-12-10T07:00:00.000Z',
+        coordinator: { username: 'coord1' }, isConflict: false,
+    };
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        useNavigate.mockReturnValue(vi.fn());
+        useAuth.mockReturnValue({ user: { role: 'admin' } });
+        api.get.mockImplementation((url) => {
+            if (url === '/auth/stats') return Promise.resolve({ data: { totalStudents: 1, totalAdmins: 1, pendingBookings: 1, totalHalls: 1 } });
+            if (url === '/bookings/pending') return Promise.resolve({ data: [booking] });
+            return Promise.reject(new Error('not real endpoint'));
+        });
+        api.patch.mockResolvedValue({ data: { message: 'ok' } });
+    });
+
+    it('approves a booking from the dashboard and removes it from the list', async () => {
+        const user = userEvent.setup();
+        render(<AdminDashboard />);
+        await user.click(await screen.findByRole('button', { name: 'Approve AI Workshop' }));
+        expect(api.patch).toHaveBeenCalledWith('/bookings/b1/approve');
+        await waitFor(() => expect(screen.queryByText('AI Workshop')).not.toBeInTheDocument());
+    });
+
+    it('rejects with a reason', async () => {
+        const user = userEvent.setup();
+        render(<AdminDashboard />);
+        await user.click(await screen.findByRole('button', { name: 'Reject AI Workshop' }));
+        await user.type(screen.getByLabelText('Reason for rejecting'), 'Hall under repair');
+        await user.click(screen.getByRole('button', { name: 'Confirm reject' }));
+        expect(api.patch).toHaveBeenCalledWith('/bookings/b1/reject', { reason: 'Hall under repair' });
+    });
+
+    it('sends override requests to the approvals page instead of approving inline', async () => {
+        api.get.mockImplementation((url) => {
+            if (url === '/auth/stats') return Promise.resolve({ data: { totalStudents: 1, totalAdmins: 1, pendingBookings: 1, totalHalls: 1 } });
+            if (url === '/bookings/pending') return Promise.resolve({ data: [{ ...booking, isConflict: true }] });
+            return Promise.reject(new Error('x'));
+        });
+        render(<AdminDashboard />);
+        expect(await screen.findByText('Overrides a booking')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Approve AI Workshop' })).not.toBeInTheDocument();
+    });
+});

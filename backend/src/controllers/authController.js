@@ -161,6 +161,29 @@ const getMe = (req, res) => {
   }
 };
 
+// Public "request admin access" endpoint. Two rules keep it safe from spam and abuse:
+// 1. The role is always "admin" and the account starts disabled, whatever the body says,
+//    so nobody can create an active account without an existing admin approving it.
+// 2. At most MAX_PENDING_ADMIN_REQUESTS can wait for review at once; after that new
+//    requests get 429 until an admin approves or rejects some.
+const MAX_PENDING_ADMIN_REQUESTS = Number(process.env.MAX_PENDING_ADMIN_REQUESTS || 20);
+
+const requestAdminAccess = async (req, res) => {
+  try {
+    const pending = await User.countDocuments({ role: "admin", status: "disabled" });
+    if (pending >= MAX_PENDING_ADMIN_REQUESTS) {
+      return res.status(429).json({
+        message: "Too many access requests are waiting for review. Please try again later."
+      });
+    }
+    req.body = { ...req.body, role: "admin" };
+    return registerUser(req, res);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 const getPendingAdmins = async (req, res) => {
   const pendingAdmins = await User.find({
     role: "admin",
@@ -367,6 +390,8 @@ module.exports = {
   loginUser,
   logoutUser,
   getMe,
+  requestAdminAccess,
+  MAX_PENDING_ADMIN_REQUESTS,
   getPendingAdmins,
   getActiveAdmins,
   approveAdmin,
@@ -379,4 +404,4 @@ module.exports = {
   deleteCoordinator,
   getActiveAdmins,
   getStats
-};
+};

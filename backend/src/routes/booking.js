@@ -9,7 +9,8 @@ const {
   rejectBooking,
   recommendRooms,
   cancelBooking,
-  parseBooking
+  parseBooking,
+  getMyCalendar
 } = require("../controllers/bookingController");
 const requireAuth = require("../middlewares/requireAuth");
 const requireRole = require("../middlewares/requireRole");
@@ -42,6 +43,7 @@ router.post("/", requireAuth, requireRole("coordinator"), validate(createBooking
 router.post("/parse", requireAuth, requireRole("coordinator"), validate(parseBookingTextSchema), parseBooking);
 
 router.get("/my", requireAuth, requireRole("coordinator"), getMyBookings);
+router.get("/my/calendar.ics", requireAuth, requireRole("coordinator"), getMyCalendar);
 router.get("/availability", requireAuth, requireRole("coordinator"), getAvailability);
 router.post("/recommend", requireAuth, requireRole("coordinator"), recommendRooms);
 router.patch("/:id/cancel", requireAuth, requireRole("coordinator"), cancelBooking);

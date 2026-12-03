@@ -39,7 +39,7 @@ const FacultyDashboard = () => {
           <Card className="bg-gradient-to-br from-amrita/5 to-amrita/10">
           
             <CardHeader>
-              <CardTitle className="text-amrita">Today's Classes</CardTitle>
+              <CardTitle className="text-amrita">Today's Classes <span className="ml-2 text-xs font-normal text-muted-foreground">(sample data)</span></CardTitle>
             </CardHeader>
 
             <CardContent>
@@ -67,7 +67,7 @@ const FacultyDashboard = () => {
           <Card className="bg-gradient-to-br from-amrita/5 to-amrita/10">
 
             <CardHeader>
-              <CardTitle className="text-amrita">Announcements</CardTitle>
+              <CardTitle className="text-amrita">Announcements <span className="ml-2 text-xs font-normal text-muted-foreground">(sample data)</span></CardTitle>
             </CardHeader>
 
             <CardContent>

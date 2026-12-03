@@ -19,4 +19,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 USER app
 EXPOSE 8000
+# Docker marks the container "unhealthy" when the app or its database stops answering.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8000/api/health || exit 1
 CMD ["node", "src/server.js"]

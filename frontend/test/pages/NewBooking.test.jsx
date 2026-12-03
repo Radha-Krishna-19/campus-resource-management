@@ -25,6 +25,9 @@ vi.mock('../../src/components/Header', () => ({
     default: () => <div data-testid="mock-header">Header</div>
 }));
 
+// A date always in the future, so the tests do not break when the calendar passes a fixed day.
+const FUTURE_DATE = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+
 describe('NewBooking', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -47,7 +50,7 @@ describe('NewBooking', () => {
             if (url === '/bookings/parse') {
                 return Promise.resolve({
                     data: {
-                        draft: { hall: 'Room B', capacity: 60, date: '2026-10-10', startTime: '14:00', endTime: '16:00', eventType: 'Academic' }
+                        draft: { hall: 'Room B', capacity: 60, date: FUTURE_DATE, startTime: '14:00', endTime: '16:00', eventType: 'Academic' }
                     }
                 });
             }
@@ -111,7 +114,7 @@ describe('NewBooking', () => {
         const timeInputs = document.querySelectorAll('input[type="time"]'); // Start and End
 
         // We can use fireEvent to reliably set date and time inputs in jsdom
-        fireEvent.change(dateInput, { target: { value: '2026-10-10' } });
+        fireEvent.change(dateInput, { target: { value: FUTURE_DATE } });
         fireEvent.change(timeInputs[0], { target: { value: '10:00' } });
         fireEvent.change(timeInputs[1], { target: { value: '12:00' } });
 
@@ -162,7 +165,7 @@ describe('NewBooking', () => {
         await user.type(screen.getByPlaceholderText('Guest Lecture on AI'), 'Vue Conf');
         await user.type(screen.getByPlaceholderText('e.g., 50'), '20');
 
-        fireEvent.change(document.querySelector('input[type="date"]'), { target: { value: '2026-10-10' } });
+        fireEvent.change(document.querySelector('input[type="date"]'), { target: { value: FUTURE_DATE } });
         const timeInputs = document.querySelectorAll('input[type="time"]');
         fireEvent.change(timeInputs[0], { target: { value: '10:00' } });
         fireEvent.change(timeInputs[1], { target: { value: '12:00' } });

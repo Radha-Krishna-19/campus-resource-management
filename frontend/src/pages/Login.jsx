@@ -320,7 +320,7 @@ const Login = () => {
                         disabled={isAnimating}
                         className="w-full text-center text-amrita hover:underline text-sm mt-4"
                       >
-                        New? Create Admin Account
+                        Need admin access? Request it
                       </button>
                     </form>
                   </CardContent>
@@ -342,8 +342,8 @@ const Login = () => {
                     }`}
                 >
                   <CardHeader className="text-center pb-2">
-                    <CardTitle className="text-2xl font-bold text-amrita">Create Admin Account</CardTitle>
-                    <p className="text-muted-foreground">Create a new admin account</p>
+                    <CardTitle className="text-2xl font-bold text-amrita">Request Admin Access</CardTitle>
+                    <p className="text-muted-foreground">An existing admin must approve your account before you can sign in.</p>
                   </CardHeader>
                   <CardContent>
                     <form onSubmit={handleRegister} className="space-y-4">
@@ -404,7 +404,7 @@ const Login = () => {
                         className="w-full bg-amrita hover:bg-amrita/90 text-white"
                         disabled={isLoading}
                       >
-                        {isLoading ? 'Creating...' : 'Create Admin Account'}
+                        {isLoading ? 'Sending...' : 'Send request'}
                       </Button>
 
                       <button

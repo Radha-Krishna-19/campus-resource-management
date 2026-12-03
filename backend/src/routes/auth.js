@@ -1,5 +1,6 @@
 const express = require("express");
 const { registerUser,
+        requestAdminAccess,
         loginUser,
         logoutUser,
         getMe,
@@ -22,7 +23,7 @@ const router = express.Router();
 
 router.post("/login", validate(loginSchema), loginUser);
 // Public admin request (NO auth required) — rate-limited in server.js
-router.post("/admin/request", validate(registerSchema), registerUser);
+router.post("/admin/request", validate(registerSchema), requestAdminAccess);
 router.post("/register", requireAuth, requireRole("admin"), validate(registerSchema), registerUser);
 router.post("/logout", requireAuth, logoutUser);
 router.get("/me", requireAuth, getMe);

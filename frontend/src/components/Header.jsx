@@ -71,23 +71,26 @@ const Header = () => {
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
   return (
-    <header className="bg-amrita text-amrita-foreground shadow-lg">
+    <header className="bg-card text-foreground border-b border-border border-t-4 border-t-amrita">
       <div className="container mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3 sm:gap-4 cursor-pointer min-w-0" onClick={() => navigate('/')}>
-          <img src="/logo.svg" alt="Amrita Logo" className="h-8 sm:h-10 w-auto brightness-0 invert shrink-0" />
-          <h1 className="text-lg sm:text-2xl font-bold tracking-wide truncate">AMRITA PORTAL</h1>
+          <img src="/logo.svg" alt="Amrita Vishwa Vidyapeetham logo" className="h-9 sm:h-10 w-auto shrink-0" />
+          <div className="min-w-0 leading-tight">
+            <p className="text-base sm:text-lg font-semibold truncate">Campus Resource Manager</p>
+            <p className="text-xs text-muted-foreground truncate">Amrita Vishwa Vidyapeetham</p>
+          </div>
         </div>
 
         {/* Desktop actions */}
         <div className="hidden sm:flex items-center gap-4">
-          <span className="text-lg">
-            Welcome, <span className="font-semibold">{getDisplayName()}!</span>
+          <span className="text-sm text-muted-foreground">
+            Signed in as <span className="font-medium text-foreground">{getDisplayName()}</span>
           </span>
           <Button
             onClick={toggleTheme}
             variant="outline"
             size="icon"
-            className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white"
+            className="h-10 w-10"
             aria-label="Toggle dark mode"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -95,7 +98,7 @@ const Header = () => {
           <Button
             onClick={handleLogout}
             variant="outline"
-            className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white flex items-center gap-1"
+            className="h-10 flex items-center gap-1"
           >
             <LogOut className="w-4 h-4 mr-2" />
             Logout
@@ -104,7 +107,7 @@ const Header = () => {
 
         {/* Mobile menu toggle */}
         <button
-          className="sm:hidden p-2 rounded-md hover:bg-white/10"
+          className="sm:hidden p-2 rounded-md hover:bg-secondary"
           onClick={() => setMobileMenuOpen((v) => !v)}
           aria-label="Toggle menu"
         >
@@ -114,15 +117,15 @@ const Header = () => {
 
       {/* Mobile menu panel */}
       {mobileMenuOpen && (
-        <div className="sm:hidden border-t border-white/20 px-4 py-3 flex flex-col gap-3">
-          <span className="text-sm">
-            Welcome, <span className="font-semibold">{getDisplayName()}!</span>
+        <div className="sm:hidden border-t border-border px-4 py-3 flex flex-col gap-3">
+          <span className="text-sm text-muted-foreground">
+            Signed in as <span className="font-medium text-foreground">{getDisplayName()}</span>
           </span>
           <div className="flex gap-2">
             <Button
               onClick={toggleTheme}
               variant="outline"
-              className="flex-1 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white"
+              className="flex-1"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
               Theme
@@ -130,7 +133,7 @@ const Header = () => {
             <Button
               onClick={handleLogout}
               variant="outline"
-              className="flex-1 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white"
+              className="flex-1"
             >
               <LogOut className="w-4 h-4 mr-2" />
               Logout
@@ -142,8 +145,7 @@ const Header = () => {
       {/* Global Displacement Alert Banner for Coordinators */}
       {reallocations.length > 0 && user?.role === 'coordinator' && (
         <div
-          className="bg-amber-500 text-white py-2 px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4 animate-in slide-in-from-top duration-300"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.2)' }}
+          className="bg-amber-50 text-amber-900 border-t border-amber-200 dark:bg-amber-950 dark:text-amber-100 dark:border-amber-900 py-2 px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4 animate-in slide-in-from-top duration-300"
         >
           <div className="flex items-center gap-2 text-sm font-medium">
             <BellRing className="w-4 h-4 shrink-0" />
@@ -152,7 +154,7 @@ const Header = () => {
           <Button
             size="sm"
             variant="secondary"
-            className="bg-white text-amber-600 hover:bg-amber-50 h-8 text-xs font-bold w-full sm:w-auto"
+            className="bg-amber-600 text-white hover:bg-amber-700 h-9 text-xs font-semibold w-full sm:w-auto"
             onClick={() => navigate('/reallocation-requests')}
           >
             View Alternatives

@@ -46,6 +46,11 @@ The "Self-Healing" logic found in `src/services/reallocationEngine.js`:
 - `POST /api/rooms`, `PATCH/DELETE /api/rooms/:id` and `POST /api/rooms/seed` are admin-only (previously reachable by any authenticated coordinator, and `/seed` had no auth at all).
 - Structured JSON logging via **pino** (`pino-http` for per-request logs) instead of raw `console.log`.
 
+## 📈 Monitoring
+- `GET /api/health` answers 200 when the app and MongoDB are up, 503 otherwise (used by the Docker `HEALTHCHECK`).
+- `GET /api/metrics` serves Prometheus metrics (request counts and latency by route *template*, bookings by status).
+  It needs `Authorization: Bearer <METRICS_TOKEN>` (24+ characters); with no token set, it refuses everyone.
+
 ## 🛠️ Tech Stack
 
 - **Runtime**: Node.js 20+

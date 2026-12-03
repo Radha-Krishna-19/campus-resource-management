@@ -2,6 +2,12 @@
 
 A full-stack campus hall-booking platform with priority-aware conflict resolution, a self-healing reallocation engine, ML-based demand forecasting, and a natural-language booking assistant. Built as a team project (5 engineers) and hardened here into a deployment-ready product.
 
+![Admin approving and rejecting hall requests from the dashboard](docs/demo-admin-approvals.gif)
+
+*Admin dashboard: approve a request, reject one with a reason (demo data).*
+
+**Run it in one command:** `docker compose up --build`, then open http://localhost:5173 (details below).
+
 **Live components:** [`frontend/`](./frontend) (React 18 + Vite) · [`backend/`](./backend) (Node.js + Express 5 + MongoDB)
 
 ## What it does

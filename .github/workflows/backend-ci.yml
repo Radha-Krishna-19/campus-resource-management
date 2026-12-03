@@ -60,3 +60,13 @@ jobs:
     - name: Build Docker image
       working-directory: backend
       run: docker build -t campus-resource-manager-backend .
+
+    - name: Container starts, reports healthy and serves metrics only with the token
+      run: |
+        docker run -d --name mongo -p 27017:27017 mongo:8
+        docker run -d --name crm --network host \
+          -e MONGO_URI=mongodb://127.0.0.1:27017/ci -e SESSION_SECRET=ci-only-secret \
+          -e PORT=8000 -e METRICS_TOKEN=ci-metrics-token-0123456789abcdef campus-resource-manager-backend
+        for i in $(seq 30); do curl -sf localhost:8000/api/health && break; sleep 1; done
+        test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/metrics)" = 401
+        curl -sf -H "Authorization: Bearer ci-metrics-token-0123456789abcdef" localhost:8000/api/metrics | grep -q crm_http_requests_total
